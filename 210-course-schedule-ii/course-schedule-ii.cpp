@@ -1,38 +1,40 @@
 class Solution {
 public:
-    vector<int> findOrder(int n, vector<vector<int>>& prerequisites) {
-        vector<int> degree(n,0);
-        vector<vector<int>> adj(n);
-        int p=prerequisites.size();
-        
-        for(int i=0; i<p; i++) {
-            degree[prerequisites[i][0]]++;
-            adj[prerequisites[i][1]].push_back(prerequisites[i][0]);
+    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<int> indegree(numCourses, 0);
+        vector<int> ans;
+        vector<vector<int>> adj(numCourses);
+
+        for (vector<int> pre : prerequisites) {
+            int u = pre[1];
+            int v = pre[0];
+
+            adj[u].push_back(v);
+            indegree[v]++;
         }
-        
+
         queue<int> q;
-        
-        for(int i=0; i<n; i++){
-            if(degree[i]==0) q.push(i); 
-        }
-        
-         vector<int> ans;
 
-        while(!q.empty()){
-         int node=q.front();
-         q.pop();
-         
-         ans.push_back(node);
-         
-         for(auto it: adj[node]){
-             degree[it]--;
-             if(degree[it]==0) q.push(it);
-         }
+        for (int u = 0; u < numCourses; u++) {
+            if (indegree[u] == 0)
+                q.push(u);
         }
-        
-      //  reverse(ans.begin(), ans.end());
 
-      if(ans.size()==n) return ans;
+        while (!q.empty()) {
+            int node = q.front();
+            q.pop();
+            ans.push_back(node);
+
+            for (int v : adj[node]) {
+                indegree[v]--;
+                if (indegree[v] == 0)
+                    q.push(v);
+            }
+        }
+
+        if(ans.size()==numCourses)
+        return ans;
+
         return {};
     }
 };
