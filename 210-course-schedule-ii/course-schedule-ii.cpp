@@ -1,8 +1,28 @@
 class Solution {
 public:
+    bool dfs(int node, vector<int>& vis, vector<int>& rvis, vector<int>& ans,
+             vector<vector<int>>& adj) {
+        vis[node] = 1;
+        rvis[node] = 1;
+
+        for (int v : adj[node]) {
+            if (!vis[v] && dfs(v, vis, rvis, ans, adj))
+                return 1;
+
+            if (rvis[v])
+                return 1;
+        }
+
+      ans.push_back(node);
+      rvis[node]=0;
+      return 0;
+
+    }
+
     vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
-        vector<int> indegree(numCourses, 0);
         vector<int> ans;
+        vector<int> vis(numCourses, 0);
+        vector<int> rvis(numCourses, 0);
         vector<vector<int>> adj(numCourses);
 
         for (vector<int> pre : prerequisites) {
@@ -10,31 +30,15 @@ public:
             int v = pre[0];
 
             adj[u].push_back(v);
-            indegree[v]++;
         }
 
-        queue<int> q;
-
-        for (int u = 0; u < numCourses; u++) {
-            if (indegree[u] == 0)
-                q.push(u);
+        for (int i = 0; i < numCourses; i++) {
+            if (!vis[i] && dfs(i, vis, rvis, ans, adj))
+                return {};
         }
 
-        while (!q.empty()) {
-            int node = q.front();
-            q.pop();
-            ans.push_back(node);
+        reverse(ans.begin(), ans.end());
 
-            for (int v : adj[node]) {
-                indegree[v]--;
-                if (indegree[v] == 0)
-                    q.push(v);
-            }
-        }
-
-        if(ans.size()==numCourses)
         return ans;
-
-        return {};
     }
 };
